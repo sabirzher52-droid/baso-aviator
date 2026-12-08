@@ -1,56 +1,32 @@
- import os
-import random
-from datetime import datetime, timedelta
-from telegram import Update
-from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, filters, ContextTypes
-
-BOT_TOKEN = os.environ.get("BOT_TOKEN")
-REGISTER_URL = "https://bigbombayplay.online/register.php"
-
-def format_signal(history_numbers=None):
-next_time = (datetime.now() + timedelta(minutes=2)).strftime("%I:%M %p")
-
-if history_numbers:
-    low_count = sum(1 for x in history_numbers if x < 2.0)
-    if low_count >= 2:
-        cashout = round(random.uniform(3.50, 18.90), 2)
-    else:
-        cashout = round(random.uniform(1.85, 6.40), 2)
-else:
-    cashout = round(random.uniform(2.10, 38.68), 2)
-
-return (
-    "💥⚓ 𝐁𝐀𝐒𝐎 𝐎𝐅𝐅𝐈𝐂𝐈𝐀𝐋 𝐒𝐈𝐆𝐍𝐀𝐋𝐒\n\n"
-    f"⏳ 𝐁𝐄𝐓 𝐓𝐈𝐌𝐄: {next_time} 🥇\n"
-    "━━━━━━━━━━━━━━━━━━━━\n"
-    f"💸 𝐂𝐀𝐒𝐇𝐎𝐔𝐓: {cashout}x 🤑\n"
-    "━━━━━━━━━━━━━━━━━━━━\n"
-    f"📲 {REGISTER_URL}"
+f"📉 ژێر 2x: {low}/20\n"
+    f"📈 2x یان زیاتر: {high}/20\n"
+    f"📊 ناوەندی دوا ئەنجامەکان: {mean(results):.2f}x\n"
+    f"📍 ناوەندی ناوەڕاست: {median(results):.2f}x\n\n"
+    "⚠️ گرنگ:\n"
+    "ئەم داتایانە ناتوانن ئەنجامی یاریی داهاتوو دیاری بکەن.\n"
+    "هیچ X ـێک پێشبینیی دڵنیا نییە.\n"
+    "بۆیە سیستەمەکە پێشنیاری Bet ناکات."
 )
-async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-welcome_text = (
-"🚀 𝐁𝐀𝐒𝐎 𝐀𝐕𝐈𝐀𝐓𝐎𝐑 𝐒𝐈𝐆𝐍𝐀𝐋 𝐁𝐎𝐓\n\n"
-"Send past numbers (e.g. 1.22, 1.32, 1.09, 2.22) "
-"or any message to get the next signal."
-)
-await update.message.reply_text(welcome_text)
 
-async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
-text = update.message.text.strip()
-numbers = []
-for part in text.replace("x", "").replace(",", " ").split():
-try:
-numbers.append(float(part))
-except ValueError:
-pass
-
-signal_msg = format_signal(numbers if numbers else None)
-await update.message.reply_text(signal_msg)
+await update.message.reply_text(message)
+Main
 def main():
-app = ApplicationBuilder().token(BOT_TOKEN).build()
-app.add_handler(CommandHandler("start", start))
-app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
-app.run_polling()
+if not TOKEN:
+raise RuntimeError("BOT_TOKEN is missing!")
+init_db()
 
+app = Application.builder().token(TOKEN).build()
+
+app.add_handler(CommandHandler("start", start))
+app.add_handler(CommandHandler("help", help_command))
+app.add_handler(CommandHandler("id", id_command))
+app.add_handler(CommandHandler("add", add_result))
+app.add_handler(CommandHandler("history", history))
+app.add_handler(CommandHandler("stats", stats))
+app.add_handler(CommandHandler("signal", signal))
+
+logging.info("Aviator Telegram Bot is running!")
+
+app.run_polling(drop_pending_updates=True)
 if name == "main":
 main()
