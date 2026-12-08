@@ -8,7 +8,7 @@ BOT_TOKEN = os.environ.get("BOT_TOKEN")
 REGISTER_URL = "https://bigbombayplay.online/register.php"
 
 def format_signal(history_numbers=None):
-next_time = (datetime.now() + timedelta(minutes=2)).strftime("%I:%M %p")
+    next_time = (datetime.now() + timedelta(minutes=2)).strftime("%I:%M %p")
 
 if history_numbers:
     low_count = sum(1 for x in history_numbers if x < 2.0)
