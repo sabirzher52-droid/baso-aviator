@@ -1,1 +1,212 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Baso Aviator - شیکاری ئاماری</title>
+  <style>
+    body {
+      font-family: Tahoma, sans-serif;
+      background: #0f1015;
+      color: #f3f4f6;
+      margin: 0;
+      padding: 16px;
+    }
+    .card {
+      max-width: 560px;
+      margin: auto;
+      background: #1a1c26;
+      border: 1px solid #2b2e3d;
+      border-radius: 14px;
+      padding: 20px;
+    }
+    h2 {
+      margin-top: 0;
+      color: #f43f5e;
+      font-size: 19px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .quick-add {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .quick-add input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #383c4f;
+      background: #12131a;
+      color: #fff;
+      font-size: 15px;
+      direction: ltr;
+    }
+    .quick-add button {
+      width: auto;
+      padding: 10px 16px;
+      background: #10b981;
+      font-size: 14px;
+    }
+    .quick-add button:hover {
+      background: #059669;
+    }
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      height: 85px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #383c4f;
+      background: #12131a;
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 12px;
+      direction: ltr;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #e11d48;
+      color: #fff;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #be123c;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+      direction: ltr;
+    }
+    .badge {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .blue { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
+    .purple { background: rgba(168, 85, 247, 0.18); color: #c084fc; }
+    .pink { background: rgba(236, 72, 153, 0.2); color: #f472b6; }
+    .result {
+      margin-top: 16px;
+      background: #13141c;
+      padding: 14px;
+      border-radius: 10px;
+      line-height: 1.9;
+      font-size: 14px;
+    }
+    .note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>شیکاری ئاماریی مێژووی ڕاوەکان</h2>
 
+    <label for="newRoundInput">زیادکردنی خێرای ڕاوی نوێ (بۆ نموونە: 1.45):</label>
+    <div class="quick-add">
+      <input id="newRoundInput" type="number" step="0.01" min="1" placeholder="1.50" />
+      <button type="button" onclick="addNewRound()">زیاد بکە</button>
+    </div>
+
+    <label for="roundsInput">لیستی ڕاوەکان (بە فاریزە یان بۆشایی):</label>
+    <textarea id="roundsInput">1.22, 1.32, 1.09, 2.22, 1.10, 1.44, 1.12, 1.95, 6.67, 1.46, 1.63, 1.01, 31.58, 1.26, 7.04, 1.06, 2.18, 1.00, 19.76, 1.19, 12.85, 3.38, 1.01, 8.42, 2.87, 1.65</textarea>
+    <button type="button" onclick="analyzeRounds()">شیکاری بکە</button>
+
+    <div id="badges" class="badges"></div>
+    <div id="output" class="result"></div>
+    <div class="note">
+      تێبینی: ئەم ئامرازە تەنها داتای ڕابردوو بە شێوەی ئاماری شیکار دەکات و پێشبینیی دڵنیا بۆ ڕاوی داهاتوو ناکات.
+    </div>
+  </div>
+
+  <script>
+    function addNewRound() {
+      const input = document.getElementById("newRoundInput");
+      const val = parseFloat(input.value);
+      if (isNaN(val) || val < 1) return;
+
+      const box = document.getElementById("roundsInput");
+      const current = box.value.trim();
+      box.value = current ? `${current}, ${val.toFixed(2)}` : val.toFixed(2);
+      input.value = "";
+      analyzeRounds();
+    }
+
+    function analyzeRounds() {
+      const raw = document.getElementById("roundsInput").value;
+      const nums = raw
+        .split(/[\s,،]+/)
+        .map(x => parseFloat(x.replace(/x/i, "")))
+        .filter(n => !isNaN(n) && n >= 1);
+
+      const out = document.getElementById("output");
+      const badges = document.getElementById("badges");
+
+      if (nums.length === 0) {
+        badges.innerHTML = "";
+        out.innerHTML = "تکایە ژمارەی دروست (1.00 یان زیاتر) بنووسە.";
+        return;
+      }
+
+      badges.innerHTML = nums.map(n => {
+        const cls = n < 2 ? "blue" : n < 10 ? "purple" : "pink";
+        return `<span class="badge ${cls}">${n.toFixed(2)}x</span>`;
+      }).join("");
+
+      const count = nums.length;
+      const avg = (nums.reduce((a, b) => a + b, 0) / count).toFixed(2);
+      const min = Math.min(...nums).toFixed(2);
+      const max = Math.max(...nums).toFixed(2);
+
+      const sorted = [...nums].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      const median = (sorted.length % 2 !== 0
+        ? sorted[mid]
+        : (sorted[mid - 1] + sorted[mid]) / 2).toFixed(2);
+
+      const blue = nums.filter(n => n < 2).length;
+      const purple = nums.filter(n => n >= 2 && n < 10).length;
+      const pink = nums.filter(n => n >= 10).length;
+
+      let maxLowStreak = 0, currentStreak = 0;
+      for (const n of nums) {
+        if (n < 2) {
+          currentStreak++;
+          if (currentStreak > maxLowStreak) maxLowStreak = currentStreak;
+        } else {
+          currentStreak = 0;
+        }
+      }
+
+      out.innerHTML = `
+        <strong>کۆی ڕاوەکان:</strong> ${count}<br>
+        <strong>تێکڕای گشتی (Average):</strong> ${avg}x<br>
+        <strong>ناوەندی ڕاستەقینە (Median):</strong> ${median}x<br>
+        <strong>نزمترین / بەرزترین:</strong> ${min}x — ${max}x<br>
+        <strong>درێژترین زنجیرەی خوار 2.00x لەسەریەک:</strong> ${maxLowStreak} ڕاو<br>
+        <strong>دابەشبوونی ڕەنگەکان:</strong><br>
+        • شین (&lt; 2.00x): ${blue} ڕاو (${((blue/count)*100).toFixed(1)}%)<br>
+        • مۆر (2.00x - 9.99x): ${purple} ڕاو (${((purple/count)*100).toFixed(1)}%)<br>
+        • پەمەیی (10.00x+): ${pink} ڕاو (${((pink/count)*100).toFixed(1)}%)
+      `;
+    }
+
+    analyzeRounds();
+  </script>
+</body>
+</html>
