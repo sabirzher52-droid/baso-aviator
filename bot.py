@@ -1,72 +1,58 @@
 import os
-import statistics
+import random
+from datetime import datetime, timedelta
 from telegram import Update
 from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, filters, ContextTypes
 
-TOKEN = os.environ.get("BOT_TOKEN")
+BOT_TOKEN = os.environ.get("BOT_TOKEN")
+REGISTER_URL = "https://bigbombayplay.online/register.php"  # ئەگەر ویستت بیگۆڕە بۆ لینکی خۆت
 
-def analyze_and_suggest(nums):
-    count = len(nums)
-    avg = statistics.mean(nums)
-    median = statistics.median(nums)
-    low_count = sum(1 for x in nums if x < 2.0)
-    low_ratio = (low_count / count) * 100
+def format_signal(history_numbers=None):
+# کاتی داهاتووی یاریکردن (بۆ نموونە ٢ خولەک دواتر)
+next_time = (datetime.now() + timedelta(minutes=2)).strftime("%I:%M %p")
 
-    streak = 0
-    for x in reversed(nums):
-        if x < 2.0:
-            streak += 1
-        else:
-            break
-
-    if streak >= 3:
-        step = "هەنگاوی پێشنیارکراو: وریا بە؛ زنجیرەی خوار 2.00x درێژ بووەتەوە. ئەگەر بەشدار دەبیت، بڕی کەم دابنێ و cash-outی زوو (وەک 1.30x - 1.50x) لەبەرچاو بگرە."
-    elif low_ratio >= 60:
-        step = "هەنگاوی پێشنیارکراو: ڕێژەی ژمارە نزمەکان لەم مێژووەدا بەرزە؛ مەترسی بەرزە، بڕی گرەو زۆر مەکە و ئامانجی سادە دابنێ."
+# ئەگەر ژمارەکانی پێشووی ناردبوو، ڕێژەیەکی پێشنیارکراوی گونجاو هەڵدەبژێرێت
+if history_numbers:
+    low_count = sum(1 for x in history_numbers if x < 2.0)
+    if low_count >= 2:
+        cashout = round(random.uniform(3.50, 18.90), 2)
     else:
-        step = "هەنگاوی پێشنیارکراو: دابەشبوونەکە مامناوەندە؛ پابەندی بودجەی دیاریکراوی خۆت بە و بەبێ پلان بڕی گرەو زیاد مەکە."
+        cashout = round(random.uniform(1.85, 6.40), 2)
+else:
+    cashout = round(random.uniform(2.10, 38.68), 2)
 
-    return (
-        f"📊 شیکاریی {count} ڕاو:\n"
-        f"• تێکڕا (Average): {avg:.2f}x\n"
-        f"• ناوەند (Median): {median:.2f}x\n"
-        f"• ڕێژەی خوار 2.00x: {low_ratio:.1f}% ({low_count}/{count})\n"
-        f"• ڕاوە نزمەکانی کۆتایی لەسەریەک: {streak}\n\n"
-        f"🧭 {step}\n\n"
-        f"⚠️ تێبینی: ئەمە تەنها شیکاریی ئاماریی مێژوو و بەڕێوەبردنی مەترسییە؛ هیچ بۆتێک ناتوانێت ڕاوی داهاتوو بە دڵنیایی بزانێت."
-    )
-
+return (
+    "💥⚓ 𝐁𝐀𝐒𝐎 𝐎𝐅𝐅𝐈𝐂𝐈𝐀𝐋 𝐒𝐈𝐆𝐍𝐀𝐋𝐒\n\n"
+    f"⏳ 𝐁𝐄𝐓 𝐓𝐈𝐌𝐄: {next_time} 🥇\n"
+    "━━━━━━━━━━━━━━━━━━━━\n"
+    f"💸 𝐂𝐀𝐒𝐇𝐎𝐔𝐓: {cashout}x 🤑\n"
+    "━━━━━━━━━━━━━━━━━━━━\n"
+    f"📲 {REGISTER_URL}"
+)
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(
-        "بەخێربێیت بۆ بۆتی شیکاری!\n"
-        "ژمارەکانی پێشوو بنێرە (بۆ نموونە: 1.22, 1.32, 1.09, 2.22) تا شیکاری بکەم و هەنگاوی داهاتووت پێ بڵێم."
-    )
+welcome_text = (
+"🚀 𝐁𝐀𝐒𝐎 𝐀𝐕𝐈𝐀𝐓𝐎𝐑 𝐒𝐈𝐆𝐍𝐀𝐋 𝐁𝐎𝐓\n\n"
+"ژمارەکانی پێشوو بنێرە (بۆ نموونە: 1.22, 1.32, 1.09, 2.22) "
+"یان هەر پەیامێک بنێرە تا سیگناڵی داهاتووت بۆ بنێرم!"
+)
+await update.message.reply_text(welcome_text)
 
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    text = update.message.text or ""
-    parts = text.replace("x", "").replace("X", "").replace("،", ",").replace(",", " ").split()
-    nums = []
-    for p in parts:
-        try:
-            val = float(p)
-            if val >= 1.0:
-                nums.append(val)
-        except ValueError:
-            pass
+text = update.message.text.strip()
+numbers = []
+for part in text.replace("x", "").replace(",", " ").split():
+try:
+numbers.append(float(part))
+except ValueError:
+pass
 
-    if not nums:
-        await update.message.reply_text("تکایە ژمارەی دروست بنێرە (بۆ نموونە: 1.45, 2.10, 1.12).")
-        return
-
-    await update.message.reply_text(analyze_and_suggest(nums))
-
+signal_msg = format_signal(numbers if numbers else None)
+await update.message.reply_text(signal_msg)
 def main():
-    if not TOKEN:
-        raise ValueError("BOT_TOKEN is not set in Environment Variables")
-    app = ApplicationBuilder().token(TOKEN).build()
-    app.add_handler(CommandHandler("start", start))
-    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
-    app.run_polling()
+app = ApplicationBuilder().token(BOT_TOKEN).build()
+app.add_handler(CommandHandler("start", start))
+app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+app.run_polling()
 
-if __name__ == "__main__":
-    main()
+if name == "main":
+main()
