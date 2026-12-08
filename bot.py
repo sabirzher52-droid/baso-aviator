@@ -5,13 +5,11 @@ from telegram import Update
 from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, filters, ContextTypes
 
 BOT_TOKEN = os.environ.get("BOT_TOKEN")
-REGISTER_URL = "https://bigbombayplay.online/register.php"  # ئەگەر ویستت بیگۆڕە بۆ لینکی خۆت
+REGISTER_URL = "https://bigbombayplay.online/register.php"
 
 def format_signal(history_numbers=None):
-# کاتی داهاتووی یاریکردن (بۆ نموونە ٢ خولەک دواتر)
 next_time = (datetime.now() + timedelta(minutes=2)).strftime("%I:%M %p")
 
-# ئەگەر ژمارەکانی پێشووی ناردبوو، ڕێژەیەکی پێشنیارکراوی گونجاو هەڵدەبژێرێت
 if history_numbers:
     low_count = sum(1 for x in history_numbers if x < 2.0)
     if low_count >= 2:
