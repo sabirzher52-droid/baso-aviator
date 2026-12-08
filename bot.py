@@ -1,4 +1,4 @@
-import os
+ import os
 import random
 from datetime import datetime, timedelta
 from telegram import Update
@@ -30,8 +30,8 @@ return (
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 welcome_text = (
 "🚀 𝐁𝐀𝐒𝐎 𝐀𝐕𝐈𝐀𝐓𝐎𝐑 𝐒𝐈𝐆𝐍𝐀𝐋 𝐁𝐎𝐓\n\n"
-"ژمارەکانی پێشوو بنێرە (بۆ نموونە: 1.22, 1.32, 1.09, 2.22) "
-"یان هەر پەیامێک بنێرە تا سیگناڵی داهاتووت بۆ بنێرم!"
+"Send past numbers (e.g. 1.22, 1.32, 1.09, 2.22) "
+"or any message to get the next signal."
 )
 await update.message.reply_text(welcome_text)
 
